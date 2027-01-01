@@ -65,7 +65,7 @@
       <!-- Inline Error Box -->
       <div id="loginError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
 
-      <!-- Clean Login Inputs (No default credential hints) -->
+      <!-- Login Inputs -->
       <div class="space-y-4">
         <div>
           <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="usernameLabel">Username</label>
@@ -85,7 +85,7 @@
 
         <div class="flex items-center justify-between pt-0.5">
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-            <input type="checkbox" id="loginRemember" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <input type="checkbox" id="loginRemember" onchange="handleRememberToggle(this.checked)" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
             <span class="text-xs font-medium text-slate-600" data-i18n="rememberMe">Remember me</span>
           </label>
           <button type="button" onclick="confirmResetCredentials()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline" data-i18n="resetCreds">Reset Credentials</button>
@@ -122,7 +122,7 @@
             ⚙️
           </button>
 
-          <!-- Prominent Logout Button (Visible on BOTH Mobile and Desktop) -->
+          <!-- Prominent Red Logout Button (Mobile & Desktop) -->
           <button type="button" onclick="doLogout()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors" title="Logout">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -198,11 +198,11 @@
         </div>
 
         <!-- Summary KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500" data-i18n="totalExpected">Total Expected</p>
-            <p id="kpiExpected" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">₹0</p>
-            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="expectedSub">Rent + Light + Other + Dues</p>
+            <p class="text-xs font-semibold text-slate-500" data-i18n="totalBilled">Total Billed</p>
+            <p id="kpiBilled" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">₹0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="billedSub">Rent + Light + Other + Dues</p>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
             <p class="text-xs font-semibold text-emerald-700" data-i18n="totalCollected">Total Collected</p>
@@ -214,10 +214,15 @@
             <p id="kpiPending" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">₹0</p>
             <p id="kpiPendingCount" class="text-[11px] text-rose-500 font-semibold mt-0.5">0 pending</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm">
-            <p class="text-xs font-semibold text-indigo-700" data-i18n="totalDeposits">Security Deposit</p>
-            <p id="kpiDeposits" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1">₹0</p>
-            <p id="kpiRoomsCount" class="text-[11px] text-indigo-500 font-semibold mt-0.5">0 rooms</p>
+          <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
+            <p class="text-xs font-semibold text-amber-800" data-i18n="ownerExpensesLabel">Owner Expenses</p>
+            <p id="kpiExpenses" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1">₹0</p>
+            <p id="kpiExpCount" class="text-[11px] text-amber-700 font-semibold mt-0.5">0 entries</p>
+          </div>
+          <div id="kpiNetCard" class="bg-emerald-600 text-white rounded-2xl p-4 border border-emerald-700 shadow-sm col-span-2 lg:col-span-1">
+            <p class="text-xs font-semibold text-white/90" data-i18n="netProfitLabel">Net Profit</p>
+            <p id="kpiNetProfit" class="text-xl sm:text-2xl font-extrabold mt-1">₹0</p>
+            <p id="kpiRoomsCount" class="text-[11px] text-white/80 font-semibold mt-0.5">0 rooms</p>
           </div>
         </div>
 
@@ -248,28 +253,23 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 2: OWNER EXPENSES ==================== -->
+      <!-- ==================== TAB 2: OWNER EXPENSES (CLEAN — NO EXTRA INCOME) ==================== -->
       <section id="tab-owner" class="hidden space-y-5">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <label for="ownerMonthSelect" class="text-xs font-bold text-slate-500 uppercase" data-i18n="billingMonth">Month</label>
             <select id="ownerMonthSelect" onchange="handleOwnerMonthChange(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 bg-slate-50"></select>
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button type="button" id="ownType-all" onclick="setOwnerTypeFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold">All</button>
-              <button type="button" id="ownType-expense" onclick="setOwnerTypeFilter('expense')" class="px-3 py-1.5 rounded-lg text-xs font-bold" data-i18n="expenseFilter">Expense (-)</button>
-              <button type="button" id="ownType-income" onclick="setOwnerTypeFilter('income')" class="px-3 py-1.5 rounded-lg text-xs font-bold" data-i18n="incomeFilter">Extra Income (+)</button>
-            </div>
           </div>
           <button type="button" onclick="openOwnerModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">
             <span>➕</span>
-            <span data-i18n="addOwnerEntry">Add Expense / Income</span>
+            <span data-i18n="addOwnerExpense">Add Owner Expense</span>
           </button>
         </div>
 
-        <!-- Owner KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Owner KPI Cards (3 Cards: Rent Collected, Owner Expenses, Net Profit) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm">
-            <p class="text-xs font-semibold text-indigo-700" data-i18n="rentRevenueLabel">Rent Collected</p>
+            <p class="text-xs font-semibold text-indigo-700" data-i18n="rentRevenueLabel">Total Collected</p>
             <p id="ownKpiRevenue" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1">₹0</p>
             <p id="ownKpiPeriod" class="text-[11px] text-slate-400 mt-0.5">-</p>
           </div>
@@ -278,32 +278,26 @@
             <p id="ownKpiExpenses" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">-₹0</p>
             <p id="ownKpiExpCount" class="text-[11px] text-rose-500 mt-0.5">0 entries</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-teal-200 shadow-sm">
-            <p class="text-xs font-semibold text-teal-700" data-i18n="extraIncomeLabel">Extra Income (+)</p>
-            <p id="ownKpiIncome" class="text-xl sm:text-2xl font-extrabold text-teal-700 mt-1">+₹0</p>
-            <p id="ownKpiIncCount" class="text-[11px] text-teal-600 mt-0.5">0 entries</p>
-          </div>
           <div id="ownKpiNetCard" class="bg-emerald-600 text-white rounded-2xl p-4 border border-emerald-700 shadow-md">
             <p class="text-xs font-semibold text-white/90" data-i18n="netProfitLabel">Net Profit</p>
             <p id="ownKpiNet" class="text-xl sm:text-2xl font-extrabold mt-1">₹0</p>
-            <p class="text-[11px] text-white/80 mt-0.5" data-i18n="netProfitFormula">Collected + Income - Expenses</p>
+            <p class="text-[11px] text-white/80 mt-0.5" data-i18n="netProfitFormula">Total Collected − Owner Expenses</p>
           </div>
         </div>
 
-        <!-- Owner Ledger Table -->
+        <!-- Owner Expense Ledger Table -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800" data-i18n="ownerLedgerTitle">Owner Expense & Income Entries</h3>
+            <h3 class="text-sm font-bold text-slate-800" data-i18n="ownerLedgerTitle">Owner Expense Entries</h3>
             <span id="ownEntriesCount" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] text-left text-xs sm:text-sm">
+            <table class="w-full min-w-[600px] text-left text-xs sm:text-sm">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                 <tr>
                   <th class="py-3 px-3.5" data-i18n="payDateLabel">Date</th>
-                  <th class="py-3 px-3" data-i18n="typeLabel">Type</th>
                   <th class="py-3 px-3" data-i18n="categoryLabel">Category</th>
-                  <th class="py-3 px-3" data-i18n="remarkLabel">Remark</th>
+                  <th class="py-3 px-3" data-i18n="remarkLabel">Description</th>
                   <th class="py-3 px-3 text-center" data-i18n="payModeLabel">Mode</th>
                   <th class="py-3 px-3 text-right" data-i18n="amount">Amount</th>
                   <th class="py-3 px-3.5 text-right" data-i18n="actionsLabel">Actions</th>
@@ -361,10 +355,10 @@
               <span id="mrPctBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">0%</span>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
               <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-                <p class="text-[11px] text-slate-500 font-semibold" data-i18n="totalExpected">Expected</p>
-                <p id="mrExpected" class="text-base font-extrabold text-slate-900 mt-0.5">₹0</p>
+                <p class="text-[11px] text-slate-500 font-semibold" data-i18n="totalBilled">Total Billed</p>
+                <p id="mrBilled" class="text-base font-extrabold text-slate-900 mt-0.5">₹0</p>
               </div>
               <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200">
                 <p class="text-[11px] text-emerald-700 font-semibold" data-i18n="totalCollected">Collected</p>
@@ -375,14 +369,10 @@
                 <p id="mrPending" class="text-base font-extrabold text-rose-600 mt-0.5">₹0</p>
               </div>
               <div class="bg-rose-50 rounded-xl p-3 border border-rose-200">
-                <p class="text-[11px] text-rose-700 font-semibold" data-i18n="ownerExpensesShort">Expenses (-)</p>
+                <p class="text-[11px] text-rose-700 font-semibold" data-i18n="ownerExpensesShort">Owner Expenses (-)</p>
                 <p id="mrOwnerExp" class="text-base font-extrabold text-rose-700 mt-0.5">-₹0</p>
               </div>
-              <div class="bg-teal-50 rounded-xl p-3 border border-teal-200">
-                <p class="text-[11px] text-teal-700 font-semibold" data-i18n="extraIncomeShort">Income (+)</p>
-                <p id="mrExtraInc" class="text-base font-extrabold text-teal-700 mt-0.5">+₹0</p>
-              </div>
-              <div id="mrNetCard" class="bg-emerald-600 text-white rounded-xl p-3 border border-emerald-700">
+              <div id="mrNetCard" class="bg-emerald-600 text-white rounded-xl p-3 border border-emerald-700 col-span-2 sm:col-span-1">
                 <p class="text-[11px] text-white/90 font-semibold" data-i18n="netProfitLabel">Net Profit</p>
                 <p id="mrNetProfit" class="text-base font-extrabold mt-0.5">₹0</p>
               </div>
@@ -395,15 +385,14 @@
             </div>
 
             <div>
-              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2" data-i18n="ownerExpensesTableTitle">Owner Expenses & Extra Income</h3>
+              <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2" data-i18n="ownerExpensesTableTitle">Owner Expenses</h3>
               <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full min-w-[540px] text-left text-xs">
+                <table class="w-full min-w-[500px] text-left text-xs">
                   <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                     <tr>
                       <th class="py-2 px-3" data-i18n="payDateLabel">Date</th>
-                      <th class="py-2 px-3" data-i18n="typeLabel">Type</th>
                       <th class="py-2 px-3" data-i18n="categoryLabel">Category</th>
-                      <th class="py-2 px-3" data-i18n="remarkLabel">Remark</th>
+                      <th class="py-2 px-3" data-i18n="remarkLabel">Description</th>
                       <th class="py-2 px-3 text-center" data-i18n="payModeLabel">Mode</th>
                       <th class="py-2 px-3 text-right" data-i18n="amount">Amount</th>
                     </tr>
@@ -455,7 +444,7 @@
           </div>
         </div>
 
-        <!-- 3C. YEARLY SUMMARY REPORT -->
+        <!-- 3C. YEARLY SUMMARY REPORT (NO "ANNUAL EXPECTED", NO "EXTRA INCOME") -->
         <div id="panel-yearly" class="hidden space-y-4">
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="downloadYearlyReportPDF()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">📑 <span data-i18n="downloadYearlyPDF">Full Yearly PDF</span></button>
@@ -468,35 +457,36 @@
                 <h2 class="text-lg font-extrabold text-slate-900" data-i18n="yearlySummaryTab">Yearly Summary Report</h2>
                 <p id="yrSub" class="text-xs text-slate-500"></p>
               </div>
-              <span id="yrPctBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">0%</span>
+              <span id="yrMonthsBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">0 Months</span>
             </div>
 
+            <!-- 5 Accurate Yearly KPIs: Total Billed, Total Collected, Total Pending, Owner Expenses, Net Profit -->
             <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
               <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-                <p class="text-[11px] text-slate-500 font-semibold" data-i18n="annualExpected">Annual Expected</p>
-                <p id="yrExpected" class="text-base font-extrabold text-slate-900 mt-0.5">₹0</p>
+                <p class="text-[11px] text-slate-500 font-semibold" data-i18n="totalBilled">Total Billed</p>
+                <p id="yrBilled" class="text-base font-extrabold text-slate-900 mt-0.5">₹0</p>
               </div>
               <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-200">
-                <p class="text-[11px] text-indigo-700 font-semibold" data-i18n="annualCollected">Annual Collected</p>
+                <p class="text-[11px] text-indigo-700 font-semibold" data-i18n="totalCollected">Total Collected</p>
                 <p id="yrCollected" class="text-base font-extrabold text-indigo-700 mt-0.5">₹0</p>
               </div>
               <div class="bg-rose-50 rounded-xl p-3 border border-rose-200">
-                <p class="text-[11px] text-rose-700 font-semibold" data-i18n="annualOwnerExpenses">Owner Expenses (-)</p>
+                <p class="text-[11px] text-rose-700 font-semibold" data-i18n="totalPending">Total Pending</p>
+                <p id="yrPending" class="text-base font-extrabold text-rose-600 mt-0.5">₹0</p>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-3 border border-amber-200">
+                <p class="text-[11px] text-amber-800 font-semibold" data-i18n="ownerExpensesShort">Owner Expenses (-)</p>
                 <p id="yrExpenses" class="text-base font-extrabold text-rose-700 mt-0.5">-₹0</p>
               </div>
-              <div class="bg-teal-50 rounded-xl p-3 border border-teal-200">
-                <p class="text-[11px] text-teal-700 font-semibold" data-i18n="annualExtraIncome">Extra Income (+)</p>
-                <p id="yrIncome" class="text-base font-extrabold text-teal-700 mt-0.5">+₹0</p>
-              </div>
               <div id="yrNetCard" class="bg-emerald-600 text-white rounded-xl p-3 border border-emerald-700 col-span-2 lg:col-span-1">
-                <p class="text-[11px] text-white/90 font-semibold" data-i18n="annualNetProfit">Annual Net Profit</p>
+                <p class="text-[11px] text-white/90 font-semibold" data-i18n="annualNetProfit">Net Profit</p>
                 <p id="yrNetProfit" class="text-base font-extrabold mt-0.5">₹0</p>
               </div>
             </div>
 
             <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h3 class="text-xs font-bold text-slate-700 uppercase" data-i18n="monthlyCollectionChart">Monthly Revenue vs Expenses & Net Profit</h3>
+                <h3 class="text-xs font-bold text-slate-700 uppercase" data-i18n="monthlyCollectionChart">Monthly Collected vs Expenses & Net Profit</h3>
                 <div class="flex items-center gap-3 text-[11px] font-semibold">
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-indigo-500"></span> Collected</span>
                   <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span> Expenses</span>
@@ -509,15 +499,14 @@
             <div>
               <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2" data-i18n="monthByMonthTitle">Month-by-Month Breakdown</h3>
               <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full min-w-[620px] text-left text-xs">
+                <table class="w-full min-w-[580px] text-left text-xs">
                   <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                     <tr>
                       <th class="py-2.5 px-3" data-i18n="billingMonth">Month</th>
-                      <th class="py-2.5 px-3 text-right" data-i18n="totalExpected">Expected</th>
+                      <th class="py-2.5 px-3 text-right" data-i18n="totalBilled">Billed</th>
                       <th class="py-2.5 px-3 text-right" data-i18n="totalCollected">Collected</th>
                       <th class="py-2.5 px-3 text-right" data-i18n="totalPending">Pending</th>
                       <th class="py-2.5 px-3 text-right" data-i18n="ownerExpensesShort">Expenses</th>
-                      <th class="py-2.5 px-3 text-right" data-i18n="extraIncomeShort">Income</th>
                       <th class="py-2.5 px-3 text-right" data-i18n="netProfitLabel">Net Profit</th>
                     </tr>
                   </thead>
@@ -528,7 +517,7 @@
           </div>
         </div>
 
-        <!-- 3D. ROOM-WISE YEARLY ABSTRACT -->
+        <!-- 3D. ROOM-WISE YEARLY ABSTRACT (FIXED ROLLOVER LOGIC) -->
         <div id="panel-yearlyAbstract" class="hidden space-y-4">
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="downloadYearlyAbstractPDF()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">📑 <span data-i18n="downloadFullPdf">Full PDF Export</span></button>
@@ -545,18 +534,19 @@
             </div>
 
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full min-w-[780px] text-left text-xs">
+              <table class="w-full min-w-[820px] text-left text-xs">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
                   <tr>
                     <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="roomNoShort">Room</th>
                     <th class="py-2.5 px-3 whitespace-nowrap" data-i18n="tenantShort">Tenant</th>
                     <th class="py-2.5 px-3 text-center whitespace-nowrap" data-i18n="monthsRecorded">Months</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="openingBalShort">Opening</th>
                     <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="rentShort">Rent</th>
                     <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="lightBillShort">Light Bill</th>
                     <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="otherBillShort">Other</th>
-                    <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="totalBilled">Total</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="totalBilled">Net Total</th>
                     <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="paidShort">Paid</th>
-                    <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="totalPending">Pending</th>
+                    <th class="py-2.5 px-3 text-right whitespace-nowrap" data-i18n="finalPendingShort">Final Pending</th>
                   </tr>
                 </thead>
                 <tbody id="yaTableBody" class="divide-y divide-slate-100"></tbody>
@@ -664,20 +654,15 @@
     </div>
   </div>
 
-  <!-- ==================== 4. ADD / EDIT OWNER ENTRY MODAL ==================== -->
+  <!-- ==================== 4. ADD / EDIT OWNER EXPENSE MODAL (NO EXTRA INCOME) ==================== -->
   <div id="ownerModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 id="ownerModalTitle" class="text-base font-bold text-slate-900">Add Owner Expense / Income</h2>
+        <h2 id="ownerModalTitle" class="text-base font-bold text-slate-900">Add Owner Expense</h2>
         <button type="button" onclick="closeOwnerModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-3.5">
         <input type="hidden" id="ownId" />
-        <input type="hidden" id="ownTypeVal" value="expense" />
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnOwnExp" onclick="setOwnerModalType('expense')" class="py-2.5 rounded-xl text-xs font-bold border">➖ Expense (-)</button>
-          <button type="button" id="btnOwnInc" onclick="setOwnerModalType('income')" class="py-2.5 rounded-xl text-xs font-bold border">➕ Extra Income (+)</button>
-        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="ownDate" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="payDateLabel">Date *</label>
@@ -711,18 +696,18 @@
           </div>
         </div>
         <div>
-          <label for="ownRemark" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ownerRemarkLabel">Remark / Description *</label>
+          <label for="ownRemark" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="ownerRemarkLabel">Description *</label>
           <input type="text" id="ownRemark" placeholder="e.g. Staircase light bulb, Tanker water" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
         </div>
       </div>
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
         <button type="button" onclick="closeOwnerModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-sm font-semibold" data-i18n="cancel">Cancel</button>
-        <button type="button" onclick="saveOwnerEntry()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm" data-i18n="saveEntryBtn">Save Entry</button>
+        <button type="button" onclick="saveOwnerEntry()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm" data-i18n="saveEntryBtn">Save Expense</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 5. MONTHLY BILL MODAL ==================== -->
+  <!-- ==================== 5. MONTHLY BILL MODAL (WHATSAPP PNG IMAGE SHARE) ==================== -->
   <div id="billModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl max-h-[94vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 bg-indigo-600 text-white flex items-center justify-between">
@@ -753,6 +738,10 @@
             <div class="col-span-2 pt-1.5 mt-1 border-t border-slate-200 flex justify-between items-center">
               <span class="text-slate-500" data-i18n="tenantShort">Tenant</span>
               <span id="bTenant" class="font-bold text-slate-900 text-sm">-</span>
+            </div>
+            <div id="bAcquireWrap" class="hidden col-span-2 flex justify-between items-center text-[11px] text-slate-500">
+              <span data-i18n="acquireDateShort">Acquire Date</span>
+              <span id="bAcquireDate" class="font-semibold text-slate-700">-</span>
             </div>
           </div>
 
@@ -790,20 +779,20 @@
       </div>
 
       <div class="p-4 border-t border-slate-200 bg-white space-y-2.5">
-        <button type="button" id="btnShareBillPdf" onclick="shareBillPDFOnWhatsApp()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-sm shadow-md">
+        <button type="button" id="btnShareBillImg" onclick="shareBillImageOnWhatsApp()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-sm shadow-md">
           <span>📲</span>
-          <span data-i18n="sharePdfWaBtn">WhatsApp PDF Share</span>
+          <span data-i18n="shareImgWaBtn">WhatsApp Image Share (PNG)</span>
         </button>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="downloadBillPDF()" class="px-2.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs">📑 PDF</button>
           <button type="button" onclick="downloadBillPNG()" class="px-2.5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold text-xs">🖼️ PNG</button>
+          <button type="button" onclick="downloadBillPDF()" class="px-2.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs">📑 PDF</button>
           <button type="button" onclick="sendWhatsAppBillText()" class="px-2.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold text-xs">💬 Text</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 6. PAYMENT RECEIPT MODAL ==================== -->
+  <!-- ==================== 6. PAYMENT RECEIPT MODAL (WHATSAPP PNG IMAGE SHARE) ==================== -->
   <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl max-h-[94vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 bg-emerald-600 text-white flex items-center justify-between">
@@ -885,13 +874,13 @@
       </div>
 
       <div class="p-4 border-t border-slate-200 bg-white space-y-2.5">
-        <button type="button" id="btnShareReceiptPdf" onclick="shareReceiptPDFOnWhatsApp()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-sm shadow-md">
+        <button type="button" id="btnShareReceiptImg" onclick="shareReceiptImageOnWhatsApp()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-sm shadow-md">
           <span>📲</span>
-          <span data-i18n="sharePdfWaBtn">WhatsApp PDF Share</span>
+          <span data-i18n="shareImgWaBtn">WhatsApp Image Share (PNG)</span>
         </button>
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="downloadReceiptPDF()" class="px-2.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs">📑 PDF</button>
           <button type="button" onclick="downloadReceiptPNG()" class="px-2.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs">🖼️ PNG</button>
+          <button type="button" onclick="downloadReceiptPDF()" class="px-2.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs">📑 PDF</button>
           <button type="button" onclick="sendWhatsAppReceiptText()" class="px-2.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs">💬 Text</button>
         </div>
       </div>
@@ -1053,6 +1042,7 @@
   <script>
     const STORAGE_KEY = 'room_rent_tracker_v6';
     const SESSION_KEY = 'room_rent_tracker_session_v6';
+    const REMEMBER_CREDS_KEY = 'room_rent_tracker_remember_creds_v6';
 
     function getCurrentYM() {
       const d = new Date();
@@ -1071,8 +1061,10 @@
         appSubtitle: 'रूम भाडे आणि लाईट बिल ट्रॅकर',
         navDashboard: 'डॅशबोर्ड', navOwner: 'मालक खर्च', navReports: 'रिपोर्ट',
         billingMonth: 'महिना', nextMonthRollover: 'पुढील महिना सुरू करा', netProfitShort: 'निव्वळ नफा:',
-        totalExpected: 'एकूण अपेक्षित', expectedSub: 'भाडे + लाईट + इतर + बाकी',
-        totalCollected: 'एकूण जमा', totalPending: 'एकूण बाकी', totalDeposits: 'एकूण डिपॉझिट',
+        totalBilled: 'एकूण बिल', billedSub: 'भाडे + लाईट + इतर + बाकी',
+        totalCollected: 'एकूण जमा', totalPending: 'एकूण बाकी',
+        ownerExpensesLabel: 'मालक खर्च (-)', ownerExpensesShort: 'मालक खर्च (-)',
+        netProfitLabel: 'निव्वळ नफा', netProfitFormula: 'एकूण जमा − मालक खर्च',
         searchPlaceholder: 'रूम किंवा भाडेकरू शोधा...', addRoom: 'नवीन रूम', editRoom: 'रूम माहिती बदला',
         noRoomsFound: 'अद्याप कोणतीही रूम जोडलेली नाही', noRoomsSub: 'नवीन भाडेकरू जोडण्यासाठी "नवीन रूम" वर क्लिक करा.',
         all: 'सर्व', pending: 'बाकी', paid: 'पूर्ण', unpaid: 'बाकी', partial: 'अर्धवट',
@@ -1085,9 +1077,11 @@
         cancel: 'रद्द करा', saveRoom: 'जतन करा', roomNoShort: 'रूम', tenantShort: 'भाडेकरू',
         mobileShort: 'मोबाईल', rentShort: 'भाडे', lightBillShort: 'लाईट बिल', otherBillShort: 'इतर बिल',
         prevDuesShort: 'मागील बाकी', paidShort: 'जमा', balanceShort: 'बाकी', statusLabel: 'स्थिती',
+        openingBalShort: 'सुरुवातीची बाकी', finalPendingShort: 'अंतिम बाकी',
         billBtn: 'बिल (Bill)', receiptBtn: 'पावती (Receipt)',
         billModalTitle: 'मासिक बिल (Monthly Bill)', billNoLabel: 'बिल क्र.', totalPayable: 'एकूण देय रक्कम',
-        sharePdfWaBtn: 'WhatsApp वर PDF पाठवा', receiptModalTitle: 'पेमेंट पावती (Receipt)',
+        shareImgWaBtn: 'WhatsApp वर इमेज पाठवा (PNG)', sharePdfWaBtn: 'WhatsApp वर PDF पाठवा',
+        receiptModalTitle: 'पेमेंट पावती (Receipt)',
         quickUpdatePayment: 'पेमेंट नोंदवा / बदला', fullPaidBtn: 'पूर्ण जमा', savePaymentBtn: 'पेमेंट जतन करा',
         receiptNoLabel: 'पावती क्र.', amountReceived: 'मिळालेली रक्कम', thankYouNote: 'वेळेत पेमेंट केल्याबद्दल धन्यवाद!',
         authorizedSign: 'मालकाची सही', settingsTitle: 'सेटिंग्ज आणि बॅकअप', propertyNameLabel: 'इमारतीचे नाव',
@@ -1098,11 +1092,11 @@
         confirmPasswordLabel: 'पुन्हा टाका *', updateLoginBtn: 'युझरनेम आणि पासवर्ड बदला',
         dataBackupTitle: 'डेटा एक्सपोर्ट आणि बॅकअप', exportCSV: 'CSV डाउनलोड', exportJSON: 'JSON बॅकअप',
         importJSON: 'JSON रिस्टोअर', clearAllData: 'सर्व डेटा पुसा',
-        expenseFilter: 'खर्च (-)', incomeFilter: 'उत्पन्न (+)', addOwnerEntry: 'खर्च / उत्पन्न जोडा',
+        addOwnerExpense: 'मालक खर्च जोडा', ownerLedgerTitle: 'मालक खर्चाच्या नोंदी',
         monthlySummaryTab: 'मासिक सारांश', roomMonthlyTab: 'रूमनुसार मासिक',
         yearlySummaryTab: 'वार्षिक सारांश', yearlyAbstractTab: 'रूमनुसार वार्षिक गोषवारा',
         downloadFullPdf: 'पूर्ण PDF डाउनलोड',
-        monthsRecorded: 'महिने', totalBilled: 'एकूण बिल',
+        monthsRecorded: 'महिने',
         backupDueTitle: 'आजचा डेली बॅकअप बाकी आहे',
         backupNeverSub: 'अद्याप एकही बॅकअप घेतलेला नाही. डेटा सुरक्षित ठेवण्यासाठी बॅकअप घ्या.',
         backupLastSub: 'शेवटचा बॅकअप:', downloadJsonBtn: 'JSON डाउनलोड',
@@ -1121,8 +1115,10 @@
         appSubtitle: 'Room Bhade & Light Bill Tracker',
         navDashboard: 'Dashboard', navOwner: 'Malak Kharch', navReports: 'Reports',
         billingMonth: 'Mahina', nextMonthRollover: 'Pudhil Mahina Rollover', netProfitShort: 'Net Profit:',
-        totalExpected: 'Ekun Apekshit', expectedSub: 'Bhade + Light + Other + Baki',
-        totalCollected: 'Ekun Jama', totalPending: 'Ekun Baki', totalDeposits: 'Ekun Deposit',
+        totalBilled: 'Ekun Bill', billedSub: 'Bhade + Light + Other + Baki',
+        totalCollected: 'Ekun Jama', totalPending: 'Ekun Baki',
+        ownerExpensesLabel: 'Malak Kharch (-)', ownerExpensesShort: 'Malak Kharch (-)',
+        netProfitLabel: 'Net Profit', netProfitFormula: 'Ekun Jama − Malak Kharch',
         searchPlaceholder: 'Room kinva Tenant shodha...', addRoom: 'Navin Room', editRoom: 'Room Edit Kara',
         noRoomsFound: 'Adyap kontihi room add keleli nahi', noRoomsSub: 'Navin tenant add karnyasathi "Navin Room" var click kara.',
         all: 'Sarva', pending: 'Baki', paid: 'Purna', unpaid: 'Baki', partial: 'Ardhavat',
@@ -1135,9 +1131,11 @@
         cancel: 'Cancel', saveRoom: 'Save Kara', roomNoShort: 'Room', tenantShort: 'Tenant',
         mobileShort: 'Mobile', rentShort: 'Rent', lightBillShort: 'Light Bill', otherBillShort: 'Other Bill',
         prevDuesShort: 'Magil Baki', paidShort: 'Jama', balanceShort: 'Baki', statusLabel: 'Status',
+        openingBalShort: 'Opening', finalPendingShort: 'Final Baki',
         billBtn: 'Bill (बिल)', receiptBtn: 'Pavti (पावती)',
         billModalTitle: 'Monthly Bill (मासिक बिल)', billNoLabel: 'Bill No.', totalPayable: 'Ekun Deya Rakkam',
-        sharePdfWaBtn: 'WhatsApp PDF Pathva', receiptModalTitle: 'Payment Pavti (पावती)',
+        shareImgWaBtn: 'WhatsApp Image Pathva (PNG)', sharePdfWaBtn: 'WhatsApp PDF Pathva',
+        receiptModalTitle: 'Payment Pavti (पावती)',
         quickUpdatePayment: 'Quick Update Payment', fullPaidBtn: 'Full Paid', savePaymentBtn: 'Save Payment',
         receiptNoLabel: 'Pavti No.', amountReceived: 'Jama Rakkam', thankYouNote: 'Payment sathi dhanyavad!',
         authorizedSign: 'Malakachi Sahi', settingsTitle: 'Settings & Backup', propertyNameLabel: 'Building Naav',
@@ -1148,11 +1146,11 @@
         confirmPasswordLabel: 'Confirm *', updateLoginBtn: 'Username & Password Badla',
         dataBackupTitle: 'Data Export & Backup', exportCSV: 'Export CSV', exportJSON: 'Backup JSON',
         importJSON: 'Restore JSON', clearAllData: 'Clear All Data',
-        expenseFilter: 'Kharch (-)', incomeFilter: 'Income (+)', addOwnerEntry: 'Kharch / Income Add Kara',
+        addOwnerExpense: 'Malak Kharch Add Kara', ownerLedgerTitle: 'Malak Kharch Nondi',
         monthlySummaryTab: 'Monthly Summary', roomMonthlyTab: 'Room-Wise Monthly',
         yearlySummaryTab: 'Yearly Summary', yearlyAbstractTab: 'Room-Wise Yearly Abstract',
         downloadFullPdf: 'Full PDF Export',
-        monthsRecorded: 'Mahine', totalBilled: 'Ekun Bill',
+        monthsRecorded: 'Mahine',
         backupDueTitle: 'Aajcha Daily Backup Pending Ahe',
         backupNeverSub: 'Adyap ekahi backup ghetlela nahi. Data safe thevnyasathi backup ghya.',
         backupLastSub: 'Shevatcha Backup:', downloadJsonBtn: 'Download JSON',
@@ -1171,8 +1169,10 @@
         appSubtitle: 'Room Rent & Light Bill Tracker',
         navDashboard: 'Dashboard', navOwner: 'Owner Expenses', navReports: 'Reports',
         billingMonth: 'Month', nextMonthRollover: 'Next Month Rollover', netProfitShort: 'Net Profit:',
-        totalExpected: 'Total Expected', expectedSub: 'Rent + Light + Other + Dues',
-        totalCollected: 'Total Collected', totalPending: 'Total Pending', totalDeposits: 'Security Deposit',
+        totalBilled: 'Total Billed', billedSub: 'Rent + Light + Other + Dues',
+        totalCollected: 'Total Collected', totalPending: 'Total Pending',
+        ownerExpensesLabel: 'Owner Expenses (-)', ownerExpensesShort: 'Owner Expenses (-)',
+        netProfitLabel: 'Net Profit', netProfitFormula: 'Total Collected − Owner Expenses',
         searchPlaceholder: 'Search room or tenant...', addRoom: 'Add Room', editRoom: 'Edit Room',
         noRoomsFound: 'No rooms added yet', noRoomsSub: 'Tap "Add Room" to add your first tenant.',
         all: 'All', pending: 'Pending', paid: 'Paid', unpaid: 'Unpaid', partial: 'Partial',
@@ -1185,9 +1185,11 @@
         cancel: 'Cancel', saveRoom: 'Save Room', roomNoShort: 'Room', tenantShort: 'Tenant',
         mobileShort: 'Mobile', rentShort: 'Rent', lightBillShort: 'Light Bill', otherBillShort: 'Other Bill',
         prevDuesShort: 'Prev Pending', paidShort: 'Paid', balanceShort: 'Balance', statusLabel: 'Status',
+        openingBalShort: 'Opening', finalPendingShort: 'Final Pending',
         billBtn: 'Bill', receiptBtn: 'Receipt',
         billModalTitle: 'Monthly Bill', billNoLabel: 'Bill No.', totalPayable: 'Total Payable',
-        sharePdfWaBtn: 'WhatsApp PDF Share', receiptModalTitle: 'Payment Receipt',
+        shareImgWaBtn: 'WhatsApp Image Share (PNG)', sharePdfWaBtn: 'WhatsApp PDF Share',
+        receiptModalTitle: 'Payment Receipt',
         quickUpdatePayment: 'Quick Update Payment', fullPaidBtn: 'Full Paid', savePaymentBtn: 'Save Payment',
         receiptNoLabel: 'Receipt No.', amountReceived: 'Amount Paid', thankYouNote: 'Thank you for your payment!',
         authorizedSign: 'Owner Signature', settingsTitle: 'Settings & Data Backup', propertyNameLabel: 'Building / Property Name',
@@ -1198,11 +1200,11 @@
         confirmPasswordLabel: 'Confirm *', updateLoginBtn: 'Update Username & Password',
         dataBackupTitle: 'Data Export & Backup', exportCSV: 'Export CSV', exportJSON: 'Backup JSON',
         importJSON: 'Restore JSON Backup', clearAllData: 'Clear All Data',
-        expenseFilter: 'Expense (-)', incomeFilter: 'Extra Income (+)', addOwnerEntry: 'Add Expense / Income',
+        addOwnerExpense: 'Add Owner Expense', ownerLedgerTitle: 'Owner Expense Entries',
         monthlySummaryTab: 'Monthly Summary', roomMonthlyTab: 'Room-Wise Monthly',
         yearlySummaryTab: 'Yearly Summary', yearlyAbstractTab: 'Room-Wise Yearly Abstract',
         downloadFullPdf: 'Full PDF Export',
-        monthsRecorded: 'Months', totalBilled: 'Total',
+        monthsRecorded: 'Months',
         backupDueTitle: 'Daily Backup Due',
         backupNeverSub: 'No backup taken yet. Save a backup to keep your data safe.',
         backupLastSub: 'Last backup:', downloadJsonBtn: 'Download JSON',
@@ -1248,7 +1250,6 @@
         id: String(e && e.id ? e.id : ('oe_' + Date.now() + '_' + idx)),
         month: monthStr,
         date: dateStr,
-        type: e && e.type === 'income' ? 'income' : 'expense',
         category: String(e && e.category ? e.category : 'Miscellaneous / Other').trim(),
         amount: Math.max(0, Number(e && e.amount) || 0),
         payMode: ['UPI', 'Cash', 'Bank Transfer'].includes(e && e.payMode) ? e.payMode : 'UPI',
@@ -1264,7 +1265,6 @@
         activeMonth: curYM,
         filterStatus: 'all',
         ownerMonth: curYM,
-        ownerType: 'all',
         reportSubTab: 'monthly',
         reportMonth: curYM,
         reportRoomFilter: 'all',
@@ -1282,8 +1282,8 @@
           lastBackupAt: null,
           backupIntervalDays: 1
         },
-        months: {},        // Completely empty on fresh start (0 dummy rooms)
-        ownerEntries: []   // Completely empty on fresh start (0 dummy expenses)
+        months: {},        // Completely empty on initial load (0 dummy rooms)
+        ownerEntries: []   // Completely empty on initial load (0 dummy expenses)
       };
     }
 
@@ -1296,7 +1296,6 @@
       base.activeMonth = (typeof raw.activeMonth === 'string' && /^\d{4}-\d{2}$/.test(raw.activeMonth)) ? raw.activeMonth : getCurrentYM();
       base.filterStatus = ['all', 'pending', 'paid'].includes(raw.filterStatus) ? raw.filterStatus : 'all';
       base.ownerMonth = raw.ownerMonth || base.activeMonth;
-      base.ownerType = ['all', 'expense', 'income'].includes(raw.ownerType) ? raw.ownerType : 'all';
       base.reportSubTab = ['monthly', 'roomMonthly', 'yearly', 'yearlyAbstract'].includes(raw.reportSubTab) ? raw.reportSubTab : 'monthly';
       base.reportMonth = (typeof raw.reportMonth === 'string' && /^\d{4}-\d{2}$/.test(raw.reportMonth)) ? raw.reportMonth : base.activeMonth;
       base.reportRoomFilter = raw.reportRoomFilter || 'all';
@@ -1337,7 +1336,10 @@
       }
 
       if (Array.isArray(raw.ownerEntries)) {
-        base.ownerEntries = raw.ownerEntries.map((e, i) => normalizeOwnerEntry(e, i, base.activeMonth));
+        // Keep only actual expense entries (drop any legacy 'income' entries)
+        base.ownerEntries = raw.ownerEntries
+          .filter(e => !e || e.type !== 'income')
+          .map((e, i) => normalizeOwnerEntry(e, i, base.activeMonth));
       }
 
       return base;
@@ -1423,19 +1425,16 @@
 
     function getOwnerStats(ym) {
       const list = (state.ownerEntries || []).filter(e => ym === 'all' ? true : e.month === ym);
-      let expenses = 0, income = 0, expCount = 0, incCount = 0;
-      list.forEach(e => {
-        if (e.type === 'income') { income += Number(e.amount) || 0; incCount++; }
-        else { expenses += Number(e.amount) || 0; expCount++; }
-      });
-      return { list, expenses, income, expCount, incCount };
+      let expenses = 0;
+      list.forEach(e => { expenses += Number(e.amount) || 0; });
+      return { list, expenses, expCount: list.length };
     }
 
     function computeMonthMetrics(rooms) {
-      let expected = 0, collected = 0, pending = 0, upi = 0, cash = 0, bank = 0;
+      let billed = 0, collected = 0, pending = 0, upi = 0, cash = 0, bank = 0;
       (rooms || []).forEach(r => {
         const s = getRoomStats(r);
-        expected += s.total;
+        billed += s.total;
         collected += s.paid;
         pending += s.balance;
         if (s.paid > 0) {
@@ -1444,15 +1443,57 @@
           else upi += s.paid;
         }
       });
-      const pct = expected > 0 ? Math.round((collected / expected) * 100) : 0;
-      return { expected, collected, pending, pct, upi, cash, bank };
+      const pct = billed > 0 ? Math.round((collected / billed) * 100) : 0;
+      return { billed, collected, pending, pct, upi, cash, bank };
     }
 
-    // ---------------- AUTHENTICATION ----------------
+    // ---------------- AUTHENTICATION & REMEMBER ME FIX ----------------
     function isAuthenticated() {
       try {
         return localStorage.getItem(SESSION_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1';
       } catch (e) { return false; }
+    }
+
+    function getSavedRememberedCreds() {
+      try {
+        const raw = localStorage.getItem(REMEMBER_CREDS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.remember && parsed.username) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveRememberedCreds(username, password) {
+      try {
+        localStorage.setItem(REMEMBER_CREDS_KEY, JSON.stringify({ remember: true, username, password }));
+      } catch (e) {}
+    }
+
+    function clearRememberedCreds() {
+      try {
+        localStorage.removeItem(REMEMBER_CREDS_KEY);
+      } catch (e) {}
+    }
+
+    function handleRememberToggle(checked) {
+      if (!checked) clearRememberedCreds();
+    }
+
+    function populateLoginFormFromRemembered() {
+      const saved = getSavedRememberedCreds();
+      const userEl = document.getElementById('loginUsername');
+      const passEl = document.getElementById('loginPassword');
+      const remEl = document.getElementById('loginRemember');
+      if (saved) {
+        if (userEl) userEl.value = saved.username || '';
+        if (passEl) passEl.value = saved.password || '';
+        if (remEl) remEl.checked = true;
+      } else {
+        if (userEl) userEl.value = '';
+        if (passEl) passEl.value = '';
+        if (remEl) remEl.checked = false;
+      }
     }
 
     function togglePasswordVisibility(inputId, btn) {
@@ -1474,6 +1515,7 @@
       const loginEl = document.getElementById('loginScreen');
       const shellEl = document.getElementById('appShell');
       document.getElementById('loginPropertyName').textContent = state.settings.propertyName;
+      populateLoginFormFromRemembered();
       if (shellEl) { shellEl.classList.add('hidden'); shellEl.style.display = 'none'; }
       if (loginEl) { loginEl.classList.remove('hidden'); loginEl.style.display = 'flex'; }
     }
@@ -1496,13 +1538,14 @@
         if (user.toLowerCase() === String(state.auth.username || '').trim().toLowerCase() && pass === state.auth.password) {
           errEl.classList.add('hidden');
           if (remember) {
+            saveRememberedCreds(user, pass);
             localStorage.setItem(SESSION_KEY, '1');
             sessionStorage.removeItem(SESSION_KEY);
           } else {
+            clearRememberedCreds();
             sessionStorage.setItem(SESSION_KEY, '1');
             localStorage.removeItem(SESSION_KEY);
           }
-          document.getElementById('loginPassword').value = '';
           showAppShell();
           renderAll();
           try { checkAndTriggerDailyBackup(); } catch (e) {}
@@ -1521,10 +1564,8 @@
       localStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_KEY);
       closeSettingsModal();
-      document.getElementById('loginUsername').value = '';
-      document.getElementById('loginPassword').value = '';
-      document.getElementById('loginRemember').checked = false;
       document.getElementById('loginError').classList.add('hidden');
+      // showLoginScreen() automatically pre-fills Username & Password if Remember Me was checked!
       showLoginScreen();
       showToast('Logged out successfully.');
     }
@@ -1532,14 +1573,14 @@
     function confirmResetCredentials() {
       openConfirmModal(
         'Reset Credentials?',
-        'Reset Username & Password back to default? Your rooms and expenses will NOT be deleted.',
+        'Reset Username & Password back to default (admin / 1234)? Your rooms and expenses will NOT be deleted.',
         () => {
           state.auth = { username: 'admin', password: '1234', isDefault: true };
+          clearRememberedCreds();
           saveState();
-          document.getElementById('loginUsername').value = '';
-          document.getElementById('loginPassword').value = '';
+          populateLoginFormFromRemembered();
           document.getElementById('loginError').classList.add('hidden');
-          showToast('Credentials reset.');
+          showToast('Credentials reset to admin / 1234.');
         }
       );
     }
@@ -1610,21 +1651,25 @@
       const t = i18n[state.lang] || i18n.mr_rom;
       const rooms = getActiveRooms();
       const m = computeMonthMetrics(rooms);
-      const deposits = rooms.reduce((acc, r) => acc + (Number(r.deposit) || 0), 0);
       const pendingRooms = rooms.filter(r => getRoomStats(r).balance > 0).length;
       const own = getOwnerStats(state.activeMonth);
-      const netProfit = m.collected + own.income - own.expenses;
+      const netProfit = m.collected - own.expenses;
 
       document.getElementById('headerPropertyName').textContent = state.settings.propertyName;
       document.getElementById('monthSelector').value = state.activeMonth;
-      document.getElementById('kpiExpected').textContent = formatINR(m.expected);
+      document.getElementById('kpiBilled').textContent = formatINR(m.billed);
       document.getElementById('kpiCollected').textContent = formatINR(m.collected);
       document.getElementById('kpiCollectedPct').textContent = `${m.pct}% ${t.paidShort}`;
       document.getElementById('kpiPending').textContent = formatINR(m.pending);
       document.getElementById('kpiPendingCount').textContent = `${pendingRooms} ${t.pending}`;
-      document.getElementById('kpiDeposits').textContent = formatINR(deposits);
+      document.getElementById('kpiExpenses').textContent = formatINR(own.expenses);
+      document.getElementById('kpiExpCount').textContent = `${own.expCount} entries`;
+      document.getElementById('kpiNetProfit').textContent = formatINR(netProfit);
       document.getElementById('kpiRoomsCount').textContent = `${rooms.length} ${t.roomNoShort}`;
       document.getElementById('dashNetProfitVal').textContent = formatINR(netProfit);
+      document.getElementById('kpiNetCard').className = netProfit >= 0
+        ? 'bg-emerald-600 text-white rounded-2xl p-4 border border-emerald-700 shadow-sm col-span-2 lg:col-span-1'
+        : 'bg-rose-600 text-white rounded-2xl p-4 border border-rose-700 shadow-sm col-span-2 lg:col-span-1';
 
       const filterLabels = { all: t.all, pending: t.pending, paid: t.paid };
       ['all', 'pending', 'paid'].forEach(f => {
@@ -1852,9 +1897,8 @@
       });
     }
 
-    // ---------------- TAB 2: OWNER EXPENSES ----------------
+    // ---------------- TAB 2: OWNER EXPENSES (NO EXTRA INCOME) ----------------
     function handleOwnerMonthChange(val) { state.ownerMonth = val; saveState(); renderOwnerTab(); }
-    function setOwnerTypeFilter(tp) { state.ownerType = tp; saveState(); renderOwnerTab(); }
 
     function renderOwnerTab() {
       const t = i18n[state.lang] || i18n.mr_rom;
@@ -1864,50 +1908,38 @@
       if (state.ownerMonth !== 'all' && !months.includes(state.ownerMonth)) state.ownerMonth = state.activeMonth;
       sel.value = state.ownerMonth;
 
-      ['all', 'expense', 'income'].forEach(tp => {
-        const btn = document.getElementById('ownType-' + tp);
-        if (btn) btn.className = state.ownerType === tp ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600';
-      });
-
       let rentRev = 0;
       if (state.ownerMonth === 'all') months.forEach(ym => rentRev += computeMonthMetrics(state.months[ym] || []).collected);
       else rentRev = computeMonthMetrics(state.months[state.ownerMonth] || []).collected;
 
       const own = getOwnerStats(state.ownerMonth);
-      const net = rentRev + own.income - own.expenses;
+      const net = rentRev - own.expenses;
 
       document.getElementById('ownKpiRevenue').textContent = formatINR(rentRev);
       document.getElementById('ownKpiPeriod').textContent = state.ownerMonth === 'all' ? `${months.length} months` : formatMonthLabel(state.ownerMonth);
       document.getElementById('ownKpiExpenses').textContent = `-${formatINR(own.expenses)}`;
       document.getElementById('ownKpiExpCount').textContent = `${own.expCount} entries`;
-      document.getElementById('ownKpiIncome').textContent = `+${formatINR(own.income)}`;
-      document.getElementById('ownKpiIncCount').textContent = `${own.incCount} entries`;
       document.getElementById('ownKpiNet').textContent = formatINR(net);
       document.getElementById('ownKpiNetCard').className = net >= 0
         ? 'bg-emerald-600 text-white rounded-2xl p-4 border border-emerald-700 shadow-md'
         : 'bg-rose-600 text-white rounded-2xl p-4 border border-rose-700 shadow-md';
 
-      const filtered = own.list
-        .filter(e => state.ownerType === 'all' ? true : e.type === state.ownerType)
-        .sort((a, b) => b.date.localeCompare(a.date));
-
-      document.getElementById('ownEntriesCount').textContent = String(filtered.length);
+      const sorted = [...own.list].sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('ownEntriesCount').textContent = String(sorted.length);
       const tbody = document.getElementById('ownerTableBody');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">No entries recorded.</td></tr>`;
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">No expenses recorded.</td></tr>`;
         return;
       }
-      tbody.innerHTML = filtered.map(e => {
-        const isInc = e.type === 'income';
+      tbody.innerHTML = sorted.map(e => {
         const sid = escapeHTML(e.id);
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-3 px-3.5 font-semibold text-slate-700 whitespace-nowrap">${escapeHTML(e.date)}</td>
-            <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isInc ? 'bg-teal-100 text-teal-800' : 'bg-rose-100 text-rose-800'}">${isInc ? '➕ Income' : '➖ Expense'}</span></td>
             <td class="py-3 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHTML(e.category)}</td>
             <td class="py-3 px-3 text-slate-600">${escapeHTML(e.remark)}</td>
             <td class="py-3 px-3 text-center text-xs text-slate-500">${escapeHTML(e.payMode)}</td>
-            <td class="py-3 px-3 text-right font-extrabold whitespace-nowrap ${isInc ? 'text-teal-700' : 'text-rose-700'}">${isInc ? '+' : '-'}${formatINR(e.amount)}</td>
+            <td class="py-3 px-3 text-right font-extrabold whitespace-nowrap text-rose-700">-${formatINR(e.amount)}</td>
             <td class="py-3 px-3.5 text-right whitespace-nowrap">
               <button type="button" onclick="openOwnerModal('${sid}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs mr-1">✏️</button>
               <button type="button" onclick="confirmDeleteOwnerEntry('${sid}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs">🗑️</button>
@@ -1915,12 +1947,6 @@
           </tr>
         `;
       }).join('');
-    }
-
-    function setOwnerModalType(tp) {
-      document.getElementById('ownTypeVal').value = tp;
-      document.getElementById('btnOwnExp').className = tp === 'expense' ? 'py-2.5 rounded-xl text-xs font-bold border bg-rose-50 text-rose-800 border-rose-400' : 'py-2.5 rounded-xl text-xs font-semibold border bg-white text-slate-600 border-slate-200';
-      document.getElementById('btnOwnInc').className = tp === 'income' ? 'py-2.5 rounded-xl text-xs font-bold border bg-teal-50 text-teal-800 border-teal-400' : 'py-2.5 rounded-xl text-xs font-semibold border bg-white text-slate-600 border-slate-200';
     }
 
     function openOwnerModal(entryId = null) {
@@ -1933,17 +1959,15 @@
       if (entryId) {
         const e = state.ownerEntries.find(x => String(x.id) === String(entryId));
         if (!e) return;
-        document.getElementById('ownerModalTitle').textContent = 'Edit Entry';
+        document.getElementById('ownerModalTitle').textContent = 'Edit Owner Expense';
         document.getElementById('ownId').value = e.id;
-        setOwnerModalType(e.type);
         document.getElementById('ownDate').value = e.date;
         document.getElementById('ownAmount').value = e.amount;
         document.getElementById('ownCategory').value = e.category;
         document.getElementById('ownMode').value = e.payMode;
         document.getElementById('ownRemark').value = e.remark;
       } else {
-        document.getElementById('ownerModalTitle').textContent = 'Add Owner Expense / Income';
-        setOwnerModalType('expense');
+        document.getElementById('ownerModalTitle').textContent = 'Add Owner Expense';
         const dm = state.ownerMonth === 'all' ? state.activeMonth : state.ownerMonth;
         document.getElementById('ownDate').value = `${dm}-05`;
       }
@@ -1956,13 +1980,12 @@
       const date = document.getElementById('ownDate').value;
       const amount = Number(document.getElementById('ownAmount').value) || 0;
       const remark = document.getElementById('ownRemark').value.trim();
-      if (!date || amount <= 0 || !remark) { showToast('Please enter Date, Amount, and Remark.'); return; }
+      if (!date || amount <= 0 || !remark) { showToast('Please enter Date, Amount, and Description.'); return; }
 
       const id = document.getElementById('ownId').value.trim();
       const obj = normalizeOwnerEntry({
         id: id || ('oe_' + Date.now()),
         date, amount, remark,
-        type: document.getElementById('ownTypeVal').value,
         category: document.getElementById('ownCategory').value,
         payMode: document.getElementById('ownMode').value
       }, 0, state.activeMonth);
@@ -1974,17 +1997,17 @@
       saveState();
       closeOwnerModal();
       renderAll();
-      showToast('Entry saved!');
+      showToast('Expense saved!');
     }
 
     function confirmDeleteOwnerEntry(id) {
       const e = state.ownerEntries.find(x => String(x.id) === String(id));
       if (!e) return;
-      openConfirmModal('Delete Entry?', `Delete "${e.remark}" (${formatINR(e.amount)})?`, () => {
+      openConfirmModal('Delete Expense?', `Delete "${e.remark}" (${formatINR(e.amount)})?`, () => {
         state.ownerEntries = state.ownerEntries.filter(x => String(x.id) !== String(id));
         saveState();
         renderAll();
-        showToast('Entry deleted.');
+        showToast('Expense deleted.');
       });
     }
 
@@ -2037,38 +2060,35 @@
       const rooms = state.months[ym] || [];
       const m = computeMonthMetrics(rooms);
       const own = getOwnerStats(ym);
-      const net = m.collected + own.income - own.expenses;
+      const net = m.collected - own.expenses;
 
       document.getElementById('mrTitle').textContent = t.monthlySummaryTab;
       document.getElementById('mrSub').textContent = `${state.settings.propertyName} • ${formatMonthLabel(ym)}`;
       document.getElementById('mrPctBadge').textContent = `${m.pct}% ${t.paidShort}`;
-      document.getElementById('mrExpected').textContent = formatINR(m.expected);
+      document.getElementById('mrBilled').textContent = formatINR(m.billed);
       document.getElementById('mrCollected').textContent = formatINR(m.collected);
       document.getElementById('mrPending').textContent = formatINR(m.pending);
       document.getElementById('mrOwnerExp').textContent = `-${formatINR(own.expenses)}`;
-      document.getElementById('mrExtraInc').textContent = `+${formatINR(own.income)}`;
       document.getElementById('mrNetProfit').textContent = formatINR(net);
-      document.getElementById('mrNetCard').className = net >= 0 ? 'bg-emerald-600 text-white rounded-xl p-3 border border-emerald-700' : 'bg-rose-600 text-white rounded-xl p-3 border border-rose-700';
+      document.getElementById('mrNetCard').className = net >= 0
+        ? 'bg-emerald-600 text-white rounded-xl p-3 border border-emerald-700 col-span-2 sm:col-span-1'
+        : 'bg-rose-600 text-white rounded-xl p-3 border border-rose-700 col-span-2 sm:col-span-1';
 
       document.getElementById('mrUpi').textContent = formatINR(m.upi);
       document.getElementById('mrCash').textContent = formatINR(m.cash);
       document.getElementById('mrBank').textContent = formatINR(m.bank);
 
       document.getElementById('mrOwnerTableBody').innerHTML = own.list.length === 0
-        ? `<tr><td colspan="6" class="py-5 text-center text-slate-400">No owner expenses/income recorded.</td></tr>`
-        : own.list.map(e => {
-            const isInc = e.type === 'income';
-            return `
-              <tr class="hover:bg-slate-50">
-                <td class="py-2 px-3 whitespace-nowrap">${escapeHTML(e.date)}</td>
-                <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${isInc ? 'bg-teal-100 text-teal-800' : 'bg-rose-100 text-rose-800'}">${isInc ? '+ Income' : '- Expense'}</span></td>
-                <td class="py-2 px-3 font-medium whitespace-nowrap">${escapeHTML(e.category)}</td>
-                <td class="py-2 px-3 text-slate-600">${escapeHTML(e.remark)}</td>
-                <td class="py-2 px-3 text-center whitespace-nowrap">${escapeHTML(e.payMode)}</td>
-                <td class="py-2 px-3 text-right font-bold whitespace-nowrap ${isInc ? 'text-teal-700' : 'text-rose-700'}">${isInc ? '+' : '-'}${formatINR(e.amount)}</td>
-              </tr>
-            `;
-          }).join('');
+        ? `<tr><td colspan="5" class="py-5 text-center text-slate-400">No owner expenses recorded.</td></tr>`
+        : own.list.map(e => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 whitespace-nowrap">${escapeHTML(e.date)}</td>
+              <td class="py-2 px-3 font-medium whitespace-nowrap">${escapeHTML(e.category)}</td>
+              <td class="py-2 px-3 text-slate-600">${escapeHTML(e.remark)}</td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">${escapeHTML(e.payMode)}</td>
+              <td class="py-2 px-3 text-right font-bold whitespace-nowrap text-rose-700">-${formatINR(e.amount)}</td>
+            </tr>
+          `).join('');
     }
 
     function renderRoomMonthlyReport() {
@@ -2137,39 +2157,84 @@
       tbody.innerHTML = rowsHtml + grandTotalRow;
     }
 
-    function renderYearlyReport() {
-      const t = i18n[state.lang] || i18n.mr_rom;
-      const yr = state.reportYear;
-      const yrMonths = getAllMonthsSorted().filter(ym => ym.startsWith(yr + '-')).sort();
+    // Helper: compute accurate rollover-safe room abstract for a year
+    function computeYearlyRoomAbstract(yr) {
+      const yrMonths = getAllMonthsSorted().filter(ym => ym.startsWith(yr + '-')).sort((a, b) => a.localeCompare(b));
+      const roomAgg = {};
 
-      let yrExp = 0, yrCol = 0, yrOwnerExp = 0, yrInc = 0;
+      yrMonths.forEach(ym => {
+        (state.months[ym] || []).forEach(r => {
+          const k = r.roomNo.trim().toLowerCase();
+          const s = getRoomStats(r);
+          if (!roomAgg[k]) {
+            roomAgg[k] = {
+              roomNo: r.roomNo,
+              tenantName: r.tenantName,
+              months: 0,
+              openingBal: s.prev, // Counted ONLY ONCE from the earliest recorded month in this year
+              rent: 0,
+              light: 0,
+              other: 0,
+              paid: 0,
+              finalPending: 0
+            };
+          }
+          roomAgg[k].tenantName = r.tenantName;
+          roomAgg[k].months++;
+          roomAgg[k].rent += s.rent;
+          roomAgg[k].light += s.light;
+          roomAgg[k].other += s.other;
+          roomAgg[k].paid += s.paid;
+          // Overwritten chronologically so it always holds ONLY the last (most recent) month's pending balance
+          roomAgg[k].finalPending = s.balance;
+        });
+      });
+
+      return Object.values(roomAgg).map(r => ({
+        ...r,
+        netTotal: r.openingBal + r.rent + r.light + r.other
+      }));
+    }
+
+    function renderYearlyReport() {
+      const yr = state.reportYear;
+      const yrMonths = getAllMonthsSorted().filter(ym => ym.startsWith(yr + '-')).sort((a, b) => a.localeCompare(b));
+
+      // Use rollover-safe room abstract for accurate annual Total Billed & Final Pending
+      const abstractList = computeYearlyRoomAbstract(yr);
+      const yrNetBilled = abstractList.reduce((acc, r) => acc + r.netTotal, 0);
+      const yrFinalPending = abstractList.reduce((acc, r) => acc + r.finalPending, 0);
+
+      let yrCol = 0, yrOwnerExp = 0;
       const mRows = [];
 
       yrMonths.forEach(ym => {
         const rooms = state.months[ym] || [];
         const m = computeMonthMetrics(rooms);
         const own = getOwnerStats(ym);
-        const net = m.collected + own.income - own.expenses;
+        const net = m.collected - own.expenses;
         if (rooms.length === 0 && own.list.length === 0) return;
-        yrExp += m.expected; yrCol += m.collected; yrOwnerExp += own.expenses; yrInc += own.income;
-        mRows.push({ ym, ...m, expenses: own.expenses, income: own.income, net });
+        yrCol += m.collected;
+        yrOwnerExp += own.expenses;
+        mRows.push({ ym, ...m, expenses: own.expenses, net });
       });
 
-      const yrNet = yrCol + yrInc - yrOwnerExp;
-      const yrPct = yrExp > 0 ? Math.round((yrCol / yrExp) * 100) : 0;
+      const yrNet = yrCol - yrOwnerExp;
 
       document.getElementById('yrSub').textContent = `${state.settings.propertyName} • ${yr}`;
-      document.getElementById('yrPctBadge').textContent = `${yrPct}% ${t.paidShort}`;
-      document.getElementById('yrExpected').textContent = formatINR(yrExp);
+      document.getElementById('yrMonthsBadge').textContent = `${mRows.length} Months`;
+      document.getElementById('yrBilled').textContent = formatINR(yrNetBilled);
       document.getElementById('yrCollected').textContent = formatINR(yrCol);
+      document.getElementById('yrPending').textContent = formatINR(yrFinalPending);
       document.getElementById('yrExpenses').textContent = `-${formatINR(yrOwnerExp)}`;
-      document.getElementById('yrIncome').textContent = `+${formatINR(yrInc)}`;
       document.getElementById('yrNetProfit').textContent = formatINR(yrNet);
-      document.getElementById('yrNetCard').className = yrNet >= 0 ? 'bg-emerald-600 text-white rounded-xl p-3 border border-emerald-700 col-span-2 lg:col-span-1' : 'bg-rose-600 text-white rounded-xl p-3 border border-rose-700 col-span-2 lg:col-span-1';
+      document.getElementById('yrNetCard').className = yrNet >= 0
+        ? 'bg-emerald-600 text-white rounded-xl p-3 border border-emerald-700 col-span-2 lg:col-span-1'
+        : 'bg-rose-600 text-white rounded-xl p-3 border border-rose-700 col-span-2 lg:col-span-1';
 
       if (mRows.length === 0) {
         document.getElementById('yrBarChart').innerHTML = `<p class="text-xs text-slate-400 m-auto">No data recorded for ${yr}.</p>`;
-        document.getElementById('yrMonthTableBody').innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">No data recorded for ${yr}.</td></tr>`;
+        document.getElementById('yrMonthTableBody').innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No data recorded for ${yr}.</td></tr>`;
         return;
       }
 
@@ -2195,11 +2260,10 @@
       document.getElementById('yrMonthTableBody').innerHTML = mRows.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-indigo-700 whitespace-nowrap">${formatMonthLabel(r.ym)}</td>
-          <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatINR(r.expected)}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatINR(r.billed)}</td>
           <td class="py-2.5 px-3 text-right font-bold text-indigo-700 whitespace-nowrap">${formatINR(r.collected)}</td>
           <td class="py-2.5 px-3 text-right text-rose-600 whitespace-nowrap">${formatINR(r.pending)}</td>
           <td class="py-2.5 px-3 text-right font-bold text-rose-700 whitespace-nowrap">-${formatINR(r.expenses)}</td>
-          <td class="py-2.5 px-3 text-right font-bold text-teal-700 whitespace-nowrap">+${formatINR(r.income)}</td>
           <td class="py-2.5 px-3 text-right font-extrabold whitespace-nowrap ${r.net >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${formatINR(r.net)}</td>
         </tr>
       `).join('');
@@ -2208,51 +2272,33 @@
     function renderYearlyAbstractReport() {
       const t = i18n[state.lang] || i18n.mr_rom;
       const yr = state.reportYear;
-      const yrMonths = getAllMonthsSorted().filter(ym => ym.startsWith(yr + '-')).sort();
-      const roomAgg = {};
+      const list = computeYearlyRoomAbstract(yr);
 
-      yrMonths.forEach(ym => {
-        (state.months[ym] || []).forEach(r => {
-          const k = r.roomNo.trim().toLowerCase();
-          const s = getRoomStats(r);
-          if (!roomAgg[k]) {
-            roomAgg[k] = { roomNo: r.roomNo, tenantName: r.tenantName, months: 0, rent: 0, light: 0, other: 0, total: 0, paid: 0, pending: 0 };
-          }
-          roomAgg[k].tenantName = r.tenantName;
-          roomAgg[k].months++;
-          roomAgg[k].rent += s.rent;
-          roomAgg[k].light += s.light;
-          roomAgg[k].other += s.other;
-          roomAgg[k].total += s.total;
-          roomAgg[k].paid += s.paid;
-          roomAgg[k].pending += s.balance;
-        });
-      });
-
-      const list = Object.values(roomAgg);
       document.getElementById('yaSub').textContent = `${state.settings.propertyName} • ${yr}`;
       document.getElementById('yaRoomsBadge').textContent = `${list.length} ${t.roomNoShort}`;
 
       const tbody = document.getElementById('yaTableBody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-slate-400">No rooms recorded for ${yr}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-slate-400">No rooms recorded for ${yr}.</td></tr>`;
         return;
       }
 
-      let gRent = 0, gLight = 0, gOther = 0, gTotal = 0, gPaid = 0, gPend = 0;
+      let gOpen = 0, gRent = 0, gLight = 0, gOther = 0, gTotal = 0, gPaid = 0, gPend = 0;
       const rowsHtml = list.map(r => {
-        gRent += r.rent; gLight += r.light; gOther += r.other; gTotal += r.total; gPaid += r.paid; gPend += r.pending;
+        gOpen += r.openingBal; gRent += r.rent; gLight += r.light; gOther += r.other;
+        gTotal += r.netTotal; gPaid += r.paid; gPend += r.finalPending;
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 font-bold whitespace-nowrap">${escapeHTML(r.roomNo)}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">${escapeHTML(r.tenantName)}</td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">${r.months}</td>
+            <td class="py-2.5 px-3 text-right text-amber-700 whitespace-nowrap">${formatINR(r.openingBal)}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatINR(r.rent)}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatINR(r.light)}</td>
             <td class="py-2.5 px-3 text-right text-purple-700 whitespace-nowrap">${formatINR(r.other)}</td>
-            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">${formatINR(r.total)}</td>
+            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">${formatINR(r.netTotal)}</td>
             <td class="py-2.5 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${formatINR(r.paid)}</td>
-            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap ${r.pending > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatINR(r.pending)}</td>
+            <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap ${r.finalPending > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatINR(r.finalPending)}</td>
           </tr>
         `;
       }).join('');
@@ -2260,6 +2306,7 @@
       const grandRow = `
         <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
           <td colspan="3" class="py-2.5 px-3">Grand Total</td>
+          <td class="py-2.5 px-3 text-right text-amber-800 whitespace-nowrap">${formatINR(gOpen)}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatINR(gRent)}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatINR(gLight)}</td>
           <td class="py-2.5 px-3 text-right text-purple-800 whitespace-nowrap">${formatINR(gOther)}</td>
@@ -2291,7 +2338,6 @@
       reader.onload = e => {
         const img = new Image();
         img.onload = () => {
-          // Compress & resize signature smoothly to save localStorage space
           const maxW = 360, maxH = 140;
           let w = img.width, h = img.height;
           const ratio = Math.min(maxW / w, maxH / h, 1);
@@ -2351,6 +2397,13 @@
       document.getElementById('bRoomNo').textContent = r.roomNo;
       document.getElementById('bMobile').textContent = r.mobile || '-';
       document.getElementById('bTenant').textContent = r.tenantName;
+
+      const acqWrap = document.getElementById('bAcquireWrap');
+      if (r.acquireDate) {
+        acqWrap.classList.remove('hidden');
+        document.getElementById('bAcquireDate').textContent = r.acquireDate;
+      } else acqWrap.classList.add('hidden');
+
       document.getElementById('bRent').textContent = formatINR(s.rent);
       document.getElementById('bLight').textContent = formatINR(s.light);
 
@@ -2468,12 +2521,11 @@
       window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // ---------------- FULL-HEIGHT UNCLIPPED CAPTURE & MULTI-PAGE A4 PDF ----------------
+    // ---------------- FULL-HEIGHT UNCLIPPED CAPTURE, WHATSAPP PNG SHARE & MULTI-PAGE A4 PDF ----------------
     async function captureFullUnclippedCanvas(elId, widthPx = 794) {
       const source = document.getElementById(elId);
       if (!source) throw new Error('Element not found');
 
-      // Clone into an offscreen, fixed-width, unclipped container so mobile viewports never clip content
       const wrapper = document.createElement('div');
       wrapper.style.position = 'fixed';
       wrapper.style.left = '-10000px';
@@ -2492,7 +2544,6 @@
       clone.style.maxHeight = 'none';
       clone.style.overflow = 'visible';
 
-      // Expand any inner scrollable tables/containers so nothing is horizontally or vertically cut off
       clone.querySelectorAll('.overflow-x-auto, .overflow-y-auto, .overflow-hidden').forEach(node => {
         node.style.overflow = 'visible';
         node.style.maxHeight = 'none';
@@ -2507,7 +2558,6 @@
       document.body.appendChild(wrapper);
 
       try {
-        // Wait for all images (e.g. Owner Signature) to load before capture
         const imgs = Array.from(wrapper.querySelectorAll('img')).filter(im => !im.classList.contains('hidden') && im.src);
         await Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(res => { im.onload = res; im.onerror = res; })));
 
@@ -2541,7 +2591,6 @@
       if (imgH <= printableH) {
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, imgW, imgH);
       } else {
-        // Slice canvas cleanly across multiple A4 pages so nothing is ever cut off
         const sliceHeightPx = Math.floor((printableH * canvas.width) / imgW);
         let yOffsetPx = 0;
         let pageIdx = 0;
@@ -2587,6 +2636,34 @@
       } catch (e) { showToast('Failed to generate PDF.'); }
     }
 
+    // WhatsApp Share as PNG Image (for Bill & Receipt)
+    async function shareImageViaWhatsApp(elId, fileName, caption, phone, btnId, widthPx = 520) {
+      const btn = document.getElementById(btnId);
+      const orig = btn ? btn.innerHTML : '';
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = 'Generating Image...'; }
+        const canvas = await captureFullUnclippedCanvas(elId, widthPx);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: fileName, text: caption });
+          showToast('Image shared!');
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = fileName; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          const clean = (phone || '').replace(/\D/g, '');
+          window.open(clean.length >= 10 ? `https://wa.me/91${clean}?text=${encodeURIComponent(caption)}` : `https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank');
+          showToast('PNG Image downloaded! Attach (📎) it in WhatsApp.', 4500);
+        }
+      } catch (e) {
+        if (e && e.name !== 'AbortError') showToast('Failed to share image.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+      }
+    }
+
     async function sharePDFViaWhatsApp(elId, fileName, caption, phone, btnId, widthPx = 560) {
       const btn = document.getElementById(btnId);
       const orig = btn ? btn.innerHTML : '';
@@ -2617,16 +2694,16 @@
 
     function downloadBillPNG() { const r = getRoomById(activeBillRoomId); exportElementPNG('billCaptureArea', `Bill_${(r?.roomNo || 'Room').replace(/\s+/g, '_')}_${state.activeMonth}.png`, 520); }
     function downloadBillPDF() { const r = getRoomById(activeBillRoomId); exportElementPDF('billCaptureArea', `Bill_${(r?.roomNo || 'Room').replace(/\s+/g, '_')}_${state.activeMonth}.pdf`, 520); }
-    function shareBillPDFOnWhatsApp() {
+    function shareBillImageOnWhatsApp() {
       const r = getRoomById(activeBillRoomId); if (!r) return;
-      sharePDFViaWhatsApp('billCaptureArea', `Bill_${r.roomNo.replace(/\s+/g, '_')}_${state.activeMonth}.pdf`, `Monthly Bill - ${r.roomNo} (${formatMonthLabel(state.activeMonth)})`, r.mobile, 'btnShareBillPdf', 520);
+      shareImageViaWhatsApp('billCaptureArea', `Bill_${r.roomNo.replace(/\s+/g, '_')}_${state.activeMonth}.png`, `Monthly Bill - ${r.roomNo} (${formatMonthLabel(state.activeMonth)})`, r.mobile, 'btnShareBillImg', 520);
     }
 
     function downloadReceiptPNG() { const r = getRoomById(activeReceiptRoomId); exportElementPNG('receiptCaptureArea', `Receipt_${(r?.roomNo || 'Room').replace(/\s+/g, '_')}_${state.activeMonth}.png`, 520); }
     function downloadReceiptPDF() { const r = getRoomById(activeReceiptRoomId); exportElementPDF('receiptCaptureArea', `Receipt_${(r?.roomNo || 'Room').replace(/\s+/g, '_')}_${state.activeMonth}.pdf`, 520); }
-    function shareReceiptPDFOnWhatsApp() {
+    function shareReceiptImageOnWhatsApp() {
       const r = getRoomById(activeReceiptRoomId); if (!r) return;
-      sharePDFViaWhatsApp('receiptCaptureArea', `Receipt_${r.roomNo.replace(/\s+/g, '_')}_${state.activeMonth}.pdf`, `Payment Receipt - ${r.roomNo} (${formatMonthLabel(state.activeMonth)})`, r.mobile, 'btnShareReceiptPdf', 520);
+      shareImageViaWhatsApp('receiptCaptureArea', `Receipt_${r.roomNo.replace(/\s+/g, '_')}_${state.activeMonth}.png`, `Payment Receipt - ${r.roomNo} (${formatMonthLabel(state.activeMonth)})`, r.mobile, 'btnShareReceiptImg', 520);
     }
 
     function downloadMonthlyReportPDF() { exportElementPDF('monthlyReportCapture', `Monthly_Summary_${state.reportMonth}.pdf`, 840); }
@@ -2635,9 +2712,9 @@
       sharePDFViaWhatsApp('roomMonthlyCapture', `Room_Wise_Monthly_${state.reportMonth}.pdf`, `Room-Wise Monthly Report (${formatMonthLabel(state.reportMonth)})`, '', 'btnShareRoomMonthlyWA', 960);
     }
     function downloadYearlyReportPDF() { exportElementPDF('yearlyReportCapture', `Yearly_Summary_${state.reportYear}.pdf`, 860); }
-    function downloadYearlyAbstractPDF() { exportElementPDF('yearlyAbstractCapture', `Room_Wise_Yearly_Abstract_${state.reportYear}.pdf`, 920); }
+    function downloadYearlyAbstractPDF() { exportElementPDF('yearlyAbstractCapture', `Room_Wise_Yearly_Abstract_${state.reportYear}.pdf`, 960); }
     function shareYearlyAbstractPDFWhatsApp() {
-      sharePDFViaWhatsApp('yearlyAbstractCapture', `Room_Wise_Yearly_Abstract_${state.reportYear}.pdf`, `Room-Wise Yearly Abstract (${state.reportYear})`, '', 'btnShareAbstractWA', 920);
+      sharePDFViaWhatsApp('yearlyAbstractCapture', `Room_Wise_Yearly_Abstract_${state.reportYear}.pdf`, `Room-Wise Yearly Abstract (${state.reportYear})`, '', 'btnShareAbstractWA', 960);
     }
 
     function exportMonthlyReportCSV() {
@@ -2657,19 +2734,19 @@
       const ym = state.reportMonth;
       const m = computeMonthMetrics(state.months[ym] || []);
       const own = getOwnerStats(ym);
-      const net = m.collected + own.income - own.expenses;
-      const msg = `📊 *Monthly Summary (${state.settings.propertyName})*\nMonth: ${formatMonthLabel(ym)}\nExpected: ${formatINR(m.expected)}\nCollected: ${formatINR(m.collected)} (${m.pct}%)\nPending: ${formatINR(m.pending)}\nOwner Expenses: -${formatINR(own.expenses)}\nExtra Income: +${formatINR(own.income)}\n*Net Profit: ${formatINR(net)}*`;
+      const net = m.collected - own.expenses;
+      const msg = `📊 *Monthly Summary (${state.settings.propertyName})*\nMonth: ${formatMonthLabel(ym)}\nTotal Billed: ${formatINR(m.billed)}\nCollected: ${formatINR(m.collected)} (${m.pct}%)\nPending: ${formatINR(m.pending)}\nOwner Expenses: -${formatINR(own.expenses)}\n*Net Profit: ${formatINR(net)}*`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function exportYearlyReportCSV() {
       const yr = state.reportYear;
       const yrMonths = getAllMonthsSorted().filter(ym => ym.startsWith(yr + '-')).sort();
-      const lines = ['Month,Expected,Collected,Pending,Owner Expenses,Extra Income,Net Profit'];
+      const lines = ['Month,Billed,Collected,Pending,Owner Expenses,Net Profit'];
       yrMonths.forEach(ym => {
         const m = computeMonthMetrics(state.months[ym] || []);
         const own = getOwnerStats(ym);
-        lines.push([formatMonthLabel(ym), m.expected, m.collected, m.pending, -own.expenses, own.income, m.collected + own.income - own.expenses].map(v => `"${v}"`).join(','));
+        lines.push([formatMonthLabel(ym), m.billed, m.collected, m.pending, -own.expenses, m.collected - own.expenses].map(v => `"${v}"`).join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Yearly_Report_${yr}.csv`; a.click();
@@ -2838,6 +2915,7 @@
 
       err.classList.add('hidden');
       state.auth = { username: nu, password: np, isDefault: (nu === 'admin' && np === '1234') };
+      if (getSavedRememberedCreds()) saveRememberedCreds(nu, np);
       saveState();
       document.getElementById('secCurPass').value = '';
       document.getElementById('secNewPass').value = '';
